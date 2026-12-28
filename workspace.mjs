@@ -1,3 +1,4 @@
+import {workbook,download,backup} from './reports.mjs';
 import {renderBI} from './bi.mjs';
 import {vendorIntel,submissionIntel} from './analytics.mjs';
 const $=id=>document.getElementById(id);
@@ -31,6 +32,7 @@ if(tab==='Capture inbox'){for(const d of state.drafts){
  if(d.kind==='Commercial note')accept('note',[['title','Title']]);
  c.append(button('Discard',()=>{if(confirm('Discard captured evidence?'))write({type:'discardDraft',id:d.id})}));view.append(c)
  }if(!state.drafts.length)view.append(card('Inbox clear','Select text in Chrome and choose Send to SIP.'))}
-if(tab==='Reports'||tab==='Settings')view.append(card('Under construction','Foundation I development'));
+if(tab==='Reports'){const c=card('Commercial reports','All-time local records. Exports contain candidate and commercial information.');c.append(button('Export Excel (.xlsx)',()=>download(workbook(state),'SIP-commercial-report.xlsx')),button('Export JSON backup',()=>download(backup(state),'SIP-backup.json')));view.append(c)}
+if(tab==='Settings')view.append(card('Under construction','Foundation I development'));
 }
 $('capture').onclick=()=>{tab='Capture inbox';render()};chrome.runtime.onMessage.addListener(m=>{if(m.type==='sip-changed')refresh();if(m.type==='sip-error')$('notice').textContent=m.error});refresh();
