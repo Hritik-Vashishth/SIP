@@ -18,7 +18,17 @@ if(tab==='Calendar'){for(const day of [...new Set(state.requirements.map(r=>r.at
 if(tab==='Submissions'){view.append(form([['reqId','Requirement',reqs()],['name','Candidate'],['note','Evidence','textarea']],v=>write({type:'submission',...v})));for(const s of state.submissions){const c=card(s.name,state.requirements.find(r=>r.id===s.reqId)?.title||'');for(const e of state.events.filter(e=>e.subId===s.id))c.append(el('p',e.at+' | '+e.stage+' | '+e.note));c.append(form([['stage','Event',['Sales approved','Sales rejected','PV submitted','Vendor rejected','EC submitted','EC rejected','Vendor feedback','Interview requested','Assessment requested','Placed'].map(x=>[x,x])],['note','Evidence / reason','textarea']],v=>write({type:'event',subId:s.id,...v})));view.append(c)}}
 if(tab==='Feedback'){for(const e of state.events.filter(e=>/feedback|rejected|interview/i.test(e.stage)))view.append(card(e.stage,e.note))}
 if(tab==='Notepad'){view.append(form([['title','Title'],['body','Note','textarea']],v=>write({type:'note',...v})));for(const n of state.notes)view.append(card(n.title,n.body))}
-if(tab==='Capture inbox'){for(const d of state.drafts){const c=card(d.kind,d.raw);c.append(button('Discard',()=>write({type:'discardDraft',id:d.id})));view.append(c)}}
+if(tab==='Capture inbox'){for(const d of state.drafts){
+ const c=card(d.kind,d.raw);c.append(el('p',d.source+' | '+d.at));
+ const accept=(type,fields,extra={})=>c.append(form(fields,v=>write({type:'acceptDraft',id:d.id,record:{type,...v,...extra}})));
+ if(d.kind==='Requirement')accept('requirement',[['vendorId','Vendor',vendors()],['code','Requirement code'],['title','Title']]);
+ if(d.kind==='Vendor / POC'){accept('vendor',[['name','New vendor'],['priority','Priority',['P0','P1','P2'].map(x=>[x,x])]]);accept('contact',[['vendorId','Existing vendor',vendors()],['name','POC name'],['details','Contact details']])}
+ if(d.kind==='Candidate submission')accept('submission',[['reqId','Requirement',reqs()],['name','Candidate']]);
+ if(d.kind==='Submission feedback')accept('event',[['subId','Candidate submission',subs()],['stage','Confirmed event',['PV submitted','EC submitted','Vendor rejected','EC rejected','Vendor feedback','Sales rejected','Assessment requested','Placed'].map(x=>[x,x])]]);
+ if(d.kind==='Interview request')accept('event',[['subId','Candidate submission',subs()]],{stage:'Interview requested'});
+ if(d.kind==='Commercial note')accept('note',[['title','Title']]);
+ c.append(button('Discard',()=>{if(confirm('Discard captured evidence?'))write({type:'discardDraft',id:d.id})}));view.append(c)
+ }if(!state.drafts.length)view.append(card('Inbox clear','Select text in Chrome and choose Send to SIP.'))}
 if(tab==='Reports'||tab==='Settings')view.append(card('Under construction','Foundation I development'));
 }
 $('capture').onclick=()=>{tab='Capture inbox';render()};chrome.runtime.onMessage.addListener(m=>{if(m.type==='sip-changed')refresh();if(m.type==='sip-error')$('notice').textContent=m.error});refresh();
