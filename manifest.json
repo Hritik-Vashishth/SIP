@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "SIP Aero",
+  "version": "0.1.0",
+  "description": "Local commercial workspace",
+  "permissions": [
+    "contextMenus",
+    "activeTab"
+  ],
+  "background": {
+    "service_worker": "worker.mjs",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Open SIP"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; connect-src 'self'; base-uri 'none';"
+  }
+}
